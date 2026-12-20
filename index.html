@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ies bakehouse — Cake & Bakery</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Playfair Display & Poppins -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Konfigurasi Palet Warna Sesuai Gambar -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        blush: {
+                            DEFAULT: '#F7E1E4', // Soft Pastel Blush Pink
+                            light: '#FFFCFC',   // Crisp Off-White / Warm White
+                            soft: '#FDF2F4'
+                        },
+                        rose: {
+                            muted: '#E598A3',   // Muted Dusty Rose Pink
+                            dark: '#D4828E'
+                        },
+                        espresso: {
+                            DEFAULT: '#614D4A', // Deep Muted Espresso Brown
+                            light: '#856E6B',
+                            dark: '#4D3C3A'
+                        },
+                        sage: {
+                            DEFAULT: '#A8BE8B', // Sage Matcha Green
+                            dark: '#8FA672',
+                            light: '#EEF3E7'    // Tint sangat lembut dari sage matcha
+                        }
+                    },
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'Georgia', 'serif'],
+                        sans: ['Poppins', 'system-ui', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #FFFCFC;
+            color: #614D4A;
+            font-family: 'Poppins', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Custom Scrollbar Halus */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F7E1E4;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #E598A3;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #A8BE8B;
+        }
+
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Transisi Slide Drawer */
+        @keyframes slideInRight {
+            from { transform: translateX(100%); }
+            to { transform: translateX(0); }
+        }
+        .animate-slide-in {
+            animation: slideInRight 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        /* Transisi Modal Halus */
+        @keyframes modalFade {
+            from { opacity: 0; transform: scale(0.96) translateY(8px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .animate-modal {
+            animation: modalFade 0.24s ease-out;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-blush selection:text-espresso-dark">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-[70] flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- 1. Navigasi Sticky -->
+    <header class="sticky top-0 z-40 bg-blush-light/95 backdrop-blur-md border-b border-blush shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <!-- Logo Brand -->
+                <a href="#beranda" class="flex items-center gap-3 group shrink-0">
+                    <div class="w-12 h-12 rounded-full overflow-hidden border border-blush shadow-sm bg-white shrink-0 group-hover:scale-105 transition-transform duration-300">
+                        <img src="logo.jpeg" alt="Logo ies bakehouse" class="w-full h-full object-cover">
+                    </div>
+                    <div>
+                        <span class="font-serif text-xl sm:text-2xl font-bold tracking-tight text-espresso block leading-none">ies bakehouse</span>
+                        <span class="text-[10px] uppercase tracking-[0.22em] text-rose-muted font-semibold">Cake & Bakery</span>
+                    </div>
+                </a>
+
+                <!-- Navigasi Desktop -->
+                <nav class="hidden md:flex items-center gap-8">
+                    <a href="#beranda" class="text-sm font-medium text-espresso hover:text-rose-muted transition-colors">Beranda</a>
+                    <a href="#menu" class="text-sm font-medium text-espresso hover:text-rose-muted transition-colors">Menu</a>
+                    <a href="#promo" class="text-sm font-medium text-espresso hover:text-rose-muted transition-colors">Promo</a>
+                    <a href="#tentang" class="text-sm font-medium text-espresso hover:text-rose-muted transition-colors">Tentang Kami</a>
+                </nav>
+
+                <!-- Tombol Aksi Kanan -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <!-- Pencarian -->
+                    <button onclick="focusSearch()" class="p-2.5 rounded-full bg-blush text-espresso hover:bg-rose-muted hover:text-white transition-colors" aria-label="Cari Menu" title="Cari Menu">
+                        <i data-lucide="search" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                    </button>
+
+                    <!-- Tombol Pesan -->
+                    <button onclick="openCheckoutModal()" class="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-sage text-white text-sm font-semibold hover:bg-sage-dark transition-colors shadow-sm">
+                        <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                        <span>Pesan</span>
+                    </button>
+
+                    <!-- Keranjang -->
+                    <button onclick="toggleCartDrawer(true)" class="relative p-2.5 rounded-full bg-sage-light text-espresso border border-sage/40 hover:bg-sage hover:text-white transition-colors" aria-label="Keranjang Belanja" title="Keranjang Belanja">
+                        <i data-lucide="shopping-cart" class="w-5 h-5"></i>
+                        <span id="cart-badge" class="absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-espresso text-white text-[11px] font-bold flex items-center justify-center shadow-sm transition-transform scale-0">0</span>
+                    </button>
+
+                    <!-- Mobile Menu Toggle -->
+                    <button onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-xl text-espresso hover:bg-blush" aria-label="Menu Mobile">
+                        <i data-lucide="menu" class="w-6 h-6"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dropdown Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-blush px-4 py-4 space-y-2 shadow-md">
+            <a href="#beranda" onclick="toggleMobileMenu()" class="block px-4 py-2.5 rounded-xl text-sm font-medium text-espresso hover:bg-blush">Beranda</a>
+            <a href="#menu" onclick="toggleMobileMenu()" class="block px-4 py-2.5 rounded-xl text-sm font-medium text-espresso hover:bg-blush">Menu</a>
+            <a href="#promo" onclick="toggleMobileMenu()" class="block px-4 py-2.5 rounded-xl text-sm font-medium text-espresso hover:bg-blush">Promo</a>
+            <a href="#tentang" onclick="toggleMobileMenu()" class="block px-4 py-2.5 rounded-xl text-sm font-medium text-espresso hover:bg-blush">Tentang Kami</a>
+            <button onclick="toggleMobileMenu(); openCheckoutModal();" class="w-full mt-2 px-4 py-2.5 rounded-full bg-sage text-white text-sm font-semibold">Pesan Sekarang</button>
+        </div>
+    </header>
+
+    <main>
+        <!-- 2. Beranda (Hero Section) -->
+        <section id="beranda" class="relative py-14 sm:py-20 lg:py-24 bg-blush border-b border-rose-muted/20">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+                    <!-- Konten Kiri -->
+                    <div class="lg:col-span-6 space-y-6 text-center lg:text-left">
+                        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-sage/20 border border-sage/40 text-espresso text-xs font-semibold tracking-wide uppercase shadow-sm">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-sage-dark"></i>
+                            <span>Dipanggang Segar Setiap Hari</span>
+                        </div>
+
+                        <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold text-espresso leading-tight">
+                            Kelezatan Lembut dari <span class="text-rose-muted italic">ies bakehouse</span>
+                        </h1>
+
+                        <p class="text-espresso-light text-sm sm:text-base lg:text-lg leading-relaxed max-w-xl mx-auto lg:mx-0">
+                            Toko kue & roti buatan tangan dengan bahan premium pilihan. Menghasilkan cita rasa lembut dan autentik, ies bakehouse menyediakan berbagai macam menu yang lezat dan menggugah selera cocok untuk dinikmati setiap momen spesialmu.
+                        </p>
+
+                        <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 sm:gap-4 pt-2">
+                            <a href="#menu" class="w-full sm:w-auto px-8 py-3.5 rounded-full bg-espresso text-white font-semibold text-sm hover:bg-espresso-dark transition-colors shadow-sm flex items-center justify-center gap-2">
+                                <span>Lihat Menu</span>
+                                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                            </a>
+                            <button onclick="openCheckoutModal()" class="w-full sm:w-auto px-8 py-3.5 rounded-full bg-sage text-white font-semibold text-sm hover:bg-sage-dark transition-colors shadow-sm flex items-center justify-center gap-2">
+                                <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                                <span>Pesan Sekarang</span>
+                            </button>
+                        </div>
+
+                        <!-- Keunggulan Ringkas -->
+                        <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-2 text-xs font-medium text-espresso">
+                            <span class="inline-flex items-center gap-1.5 bg-white px-3.5 py-1.5 rounded-full border border-sage/40">
+                                <i data-lucide="check-circle-2" class="w-4 h-4 text-sage-dark"></i>
+                                Bahan Premium
+                            </span>
+                            <span class="inline-flex items-center gap-1.5 bg-white px-3.5 py-1.5 rounded-full border border-sage/40">
+                                <i data-lucide="leaf" class="w-4 h-4 text-sage-dark"></i>
+                                Tanpa Pengawet
+                            </span>
+                            <span class="inline-flex items-center gap-1.5 bg-white px-3.5 py-1.5 rounded-full border border-rose-muted/40">
+                                <i data-lucide="heart" class="w-4 h-4 text-rose-muted"></i>
+                                Handmade Segar
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Visual Kanan -->
+                    <div class="lg:col-span-6 relative">
+                        <div class="relative mx-auto max-w-lg">
+                            <div class="rounded-[2rem] overflow-hidden shadow-lg border-4 border-white aspect-[4/3] bg-white">
+                                <img src="https://i.pinimg.com/736x/08/4c/60/084c60727c14d1df7e0396c5bb4d3a94.jpg"
+                                     onerror="this.src='https://placehold.co/800x600/F7E1E4/614D4A?text=ies+bakehouse'"
+                                     alt="Signature Cake ies bakehouse"
+                                     class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">
+                            </div>
+
+                            <!-- Badge Rating -->
+                            <div class="absolute -bottom-4 left-2 sm:-left-6 bg-white px-4 py-3 rounded-2xl shadow-md border border-sage/40 flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-sage text-white flex items-center justify-center shrink-0">
+                                    <i data-lucide="star" class="w-5 h-5 fill-white"></i>
+                                </div>
+                                <div>
+                                    <p class="font-bold text-espresso text-sm leading-tight">4.9 / 5.0 Rating</p>
+                                    <p class="text-[11px] text-espresso-light">1.200+ pelanggan puas</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Katalog Menu -->
+        <section id="menu" class="py-16 sm:py-20 bg-white">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-2xl mx-auto mb-10 space-y-2">
+                    <span class="text-xs font-bold uppercase tracking-[0.22em] text-rose-muted">Katalog Spesial</span>
+                    <h2 class="font-serif text-3xl sm:text-4xl font-bold text-espresso">Pilihan Menu Kami</h2>
+                    <p class="text-espresso-light text-sm sm:text-base">Pilih kategori favoritmu dari Cake lembut, Pastry renyah, Bakery hangat, hingga Cookies yang chewy.</p>
+                </div>
+
+                <!-- Tab Filter Kategori & Kolom Pencarian -->
+                <div class="flex flex-col items-center gap-5 mb-10">
+                    <!-- Kolom Pencarian di Tengah -->
+                    <div class="relative w-full max-w-md mx-auto">
+                        <i data-lucide="search" class="w-4 h-4 text-espresso-light absolute left-4 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="search-input" placeholder="Cari cake, pastry, roti, cookies..."
+                               class="w-full pl-11 pr-10 py-3 rounded-full bg-blush-light border border-sage/50 text-sm text-espresso placeholder-espresso-light/70 shadow-sm focus:outline-none focus:ring-2 focus:ring-sage focus:border-sage transition-all">
+                        <button id="clear-search" onclick="clearSearch()" class="hidden absolute right-3.5 top-1/2 -translate-y-1/2 text-espresso-light hover:text-espresso" aria-label="Hapus Pencarian">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+
+                    <!-- Deretan Tombol Kategori Menu Rata Tengah di Bawah Pencarian -->
+                    <div id="category-tabs" class="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 w-full">
+                        <button data-category="Semua" class="cat-btn shrink-0 px-5 py-2.5 rounded-full text-sm font-semibold transition-colors bg-espresso text-white">
+                            Semua
+                        </button>
+                        <button data-category="Cake" class="cat-btn shrink-0 px-5 py-2.5 rounded-full text-sm font-semibold transition-colors bg-blush text-espresso hover:bg-rose-muted hover:text-white">
+                            Cake
+                        </button>
+                        <button data-category="Pastry" class="cat-btn shrink-0 px-5 py-2.5 rounded-full text-sm font-semibold transition-colors bg-blush text-espresso hover:bg-rose-muted hover:text-white">
+                            Pastry
+                        </button>
+                        <button data-category="Bakery" class="cat-btn shrink-0 px-5 py-2.5 rounded-full text-sm font-semibold transition-colors bg-blush text-espresso hover:bg-rose-muted hover:text-white">
+                            Bakery
+                        </button>
+                        <button data-category="Cookies" class="cat-btn shrink-0 px-5 py-2.5 rounded-full text-sm font-semibold transition-colors bg-blush text-espresso hover:bg-rose-muted hover:text-white">
+                            Cookies
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Grid Produk -->
+                <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                    <!-- Kartu produk di-render lewat JavaScript -->
+                </div>
+
+                <!-- Empty State -->
+                <div id="empty-state" class="hidden text-center py-14 space-y-3">
+                    <div class="w-16 h-16 mx-auto rounded-full bg-blush text-espresso flex items-center justify-center">
+                        <i data-lucide="search-x" class="w-8 h-8"></i>
+                    </div>
+                    <h3 class="font-serif text-xl font-bold text-espresso">Menu tidak ditemukan</h3>
+                    <p class="text-sm text-espresso-light">Coba kata kunci lain atau tampilkan semua menu.</p>
+                    <button onclick="resetFilters()" class="mt-2 px-5 py-2 rounded-full bg-sage text-white text-sm font-semibold hover:bg-sage-dark transition-colors">
+                        Tampilkan Semua Menu
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. Promo Spesial -->
+        <section id="promo" class="py-16 sm:py-20 bg-blush/60 border-y border-rose-muted/20">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-4">
+                    <div class="space-y-2">
+                        <span class="text-xs font-bold uppercase tracking-[0.22em] text-rose-muted">Penawaran Spesial</span>
+                        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-espresso">Promo Manis Hari Ini</h2>
+                    </div>
+                    <p class="text-sm text-espresso-light max-w-md">Salin kode kupon atau langsung terapkan ke keranjang belanjamu untuk menikmati potongan harga spesial.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Promo 1 -->
+                    <div class="rounded-3xl bg-white p-6 border border-rose-muted/40 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
+                        <div class="space-y-3">
+                            <span class="inline-block px-3 py-1 rounded-full bg-rose-muted text-white text-xs font-bold">DISKON 15%</span>
+                            <h3 class="font-serif text-2xl font-bold text-espresso">Spesial Pecinta Cake</h3>
+                            <p class="text-sm text-espresso-light">Potongan langsung 15% untuk semua pesanan minimal Rp 80.000. Berlaku untuk semua varian menu.</p>
+                        </div>
+                        <div class="mt-6 pt-4 border-t border-blush flex flex-wrap items-center justify-between gap-2">
+                            <button onclick="copyCoupon('IESCAKE15')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blush border border-dashed border-rose-muted text-xs font-bold text-espresso tracking-wider hover:bg-rose-muted/20 transition-colors" title="Salin Kode">
+                                <span>IESCAKE15</span>
+                                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button onclick="applyPromoFromCard('IESCAKE15')" class="px-4 py-1.5 rounded-full bg-sage text-white text-xs font-semibold hover:bg-sage-dark transition-colors">
+                                Pakai Kode
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Promo 2 -->
+                    <div class="rounded-3xl bg-white p-6 border border-sage/50 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
+                        <div class="space-y-3">
+                            <span class="inline-block px-3 py-1 rounded-full bg-sage text-white text-xs font-bold">POTONGAN Rp 15.000</span>
+                            <h3 class="font-serif text-2xl font-bold text-espresso">Matcha & Pastry Love</h3>
+                            <p class="text-sm text-espresso-light">Hemat Rp 15.000 untuk teman ngopi soremu dengan minimal pembelian Rp 65.000.</p>
+                        </div>
+                        <div class="mt-6 pt-4 border-t border-blush flex flex-wrap items-center justify-between gap-2">
+                            <button onclick="copyCoupon('MATCHALOVE')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sage-light border border-dashed border-sage text-xs font-bold text-espresso tracking-wider hover:bg-sage/25 transition-colors" title="Salin Kode">
+                                <span>MATCHALOVE</span>
+                                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button onclick="applyPromoFromCard('MATCHALOVE')" class="px-4 py-1.5 rounded-full bg-rose-muted text-white text-xs font-semibold hover:bg-rose-dark transition-colors">
+                                Pakai Kode
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Promo 3 -->
+                    <div class="rounded-3xl bg-white p-6 border border-espresso/20 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
+                        <div class="space-y-3">
+                            <span class="inline-block px-3 py-1 rounded-full bg-espresso text-white text-xs font-bold">DISKON 10%</span>
+                            <h3 class="font-serif text-2xl font-bold text-espresso">Bundel Akhir Pekan</h3>
+                            <p class="text-sm text-espresso-light">Diskon 10% tanpa minimal belanja untuk semua varian Bakery, Roti, dan Cookie hangat.</p>
+                        </div>
+                        <div class="mt-6 pt-4 border-t border-blush flex flex-wrap items-center justify-between gap-2">
+                            <button onclick="copyCoupon('IESWEEKEND')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blush-soft border border-dashed border-espresso/50 text-xs font-bold text-espresso tracking-wider hover:bg-blush transition-colors" title="Salin Kode">
+                                <span>IESWEEKEND</span>
+                                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button onclick="applyPromoFromCard('IESWEEKEND')" class="px-4 py-1.5 rounded-full bg-sage text-white text-xs font-semibold hover:bg-sage-dark transition-colors">
+                                Pakai Kode
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. Tentang Kami & Informasi Lengkap Toko -->
+        <section id="tentang" class="py-16 sm:py-20 bg-white">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+                    <!-- Gambar Dapur / Toko -->
+                    <div class="lg:col-span-5">
+                        <div class="relative rounded-[2rem] overflow-hidden shadow-md border-4 border-blush aspect-[4/5] max-w-md mx-auto">
+                            <img src="https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=800&q=80"
+                                 onerror="this.src='https://placehold.co/600x750/A8BE8B/FFFFFF?text=ies+bakehouse+Kitchen'"
+                                 alt="Dapur ies bakehouse"
+                                 class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">
+                            <div class="absolute inset-0 bg-gradient-to-t from-espresso/80 via-espresso/20 to-transparent flex items-end p-6">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Deskripsi & Informasi Lengkap Toko -->
+                    <div class="lg:col-span-7 space-y-6">
+                        <div class="space-y-2">
+                            <span class="text-xs font-bold uppercase tracking-[0.22em] text-rose-muted">Cerita Kami</span>
+                            <h2 class="font-serif text-3xl sm:text-4xl font-bold text-espresso">Tentang ies bakehouse</h2>
+                        </div>
+
+                        <p class="text-espresso-light text-sm sm:text-base leading-relaxed">
+                            <strong class="text-espresso">ies bakehouse</strong> adalah toko kue dan roti buatan tangan yang berdiri sejak tahun 2026. ies bakehouse berdedikasi menghadirkan cita rasa lembut dan autentik untuk setiap momen spesialmu. dengan pemilihan bahan bermutu, tanpa bahan pengawet yang selalu segar setiap hari, dan dibuat dengan sepenuh hati.
+                        </p>
+
+                        <!-- Grid Info Toko -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                            <!-- Alamat (Tautan ke Google Maps) -->
+                            <a href="https://www.google.com/maps/search/?api=1&query=Jl. Pedurungan Kidul II No.26, RT.06/RW.01, Pedurungan Kidul, Kec. Pedurungan, Kota Semarang"
+                               target="_blank" rel="noopener noreferrer"
+                               class="p-4 rounded-2xl bg-blush-light border border-blush hover:border-rose-muted hover:shadow-sm transition-all flex items-start gap-3.5 group">
+                                <div class="w-10 h-10 rounded-xl bg-blush text-espresso group-hover:bg-rose-muted group-hover:text-white transition-colors flex items-center justify-center shrink-0">
+                                    <i data-lucide="map-pin" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-espresso text-sm group-hover:text-rose-dark transition-colors">Alamat Lengkap</h4>
+                                    <p class="text-xs text-espresso-light mt-1 leading-relaxed">Jl. Pedurungan Kidul II No. 26, RT.06/RW.01, Pedurungan Kidul, Kec. Pedurungan, Kota Semarang</p>
+                                    <p class="text-[11px] text-rose-muted font-medium mt-0.5 inline-flex items-center gap-1">
+                                        Buka di Google Maps <i data-lucide="external-link" class="w-3 h-3"></i>
+                                    </p>
+                                </div>
+                            </a>
+
+                            <!-- Nomor HP / WhatsApp (Tautan ke wa.me) -->
+                            <a href="https://wa.me/6281329624014"
+                               target="_blank" rel="noopener noreferrer"
+                               class="p-4 rounded-2xl bg-sage-light/70 border border-sage/35 hover:border-sage hover:shadow-sm transition-all flex items-start gap-3.5 group">
+                                <div class="w-10 h-10 rounded-xl bg-sage text-white group-hover:bg-sage-dark transition-colors flex items-center justify-center shrink-0">
+                                    <i data-lucide="phone" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-espresso text-sm group-hover:text-sage-dark transition-colors">No. WhatsApp</h4>
+                                    <p class="text-xs text-espresso-light mt-1">0813-2962-4014</p>
+                                    <p class="text-[11px] text-sage-dark font-medium mt-0.5 inline-flex items-center gap-1">
+                                        Chat via WhatsApp <i data-lucide="external-link" class="w-3 h-3"></i>
+                                    </p>
+                                </div>
+                            </a>
+
+                            <!-- Waktu Buka -->
+                            <div class="p-4 rounded-2xl bg-sage-light/70 border border-sage/35 flex items-start gap-3.5">
+                                <div class="w-10 h-10 rounded-xl bg-sage text-white flex items-center justify-center shrink-0">
+                                    <i data-lucide="clock" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-espresso text-sm">Waktu Buka</h4>
+                                    <p class="text-xs text-espresso-light mt-1">Senin – Sabtu : 08.00 – 21.00 WIB</p>
+                                    <p class="text-xs text-espresso-light">Minggu : 09.00 – 19.00 WIB</p>
+                                </div>
+                            </div>
+
+                            <!-- Media Sosial: Instagram (Tautan ke Instagram) -->
+                            <a href="https://www.instagram.com/ies.bakehouse/"
+                               target="_blank" rel="noopener noreferrer"
+                               class="p-4 rounded-2xl bg-blush-light border border-blush hover:border-rose-muted hover:shadow-sm transition-all flex items-start gap-3.5 group">
+                                <div class="w-10 h-10 rounded-xl bg-blush text-espresso group-hover:bg-rose-muted group-hover:text-white transition-colors flex items-center justify-center shrink-0">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5">
+                                        <rect width="20" height="20" x="2" y="2" rx="5" ry="5"></rect>
+                                        <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                                        <line x1="17.5" x2="17.51" y1="6.5" y2="6.5"></line>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-espresso text-sm group-hover:text-rose-dark transition-colors">Media Sosial</h4>
+                                    <p class="text-xs text-espresso-light mt-1">Instagram : <span class="font-semibold text-espresso">@ies.bakehouse</span></p>
+                                    <p class="text-[11px] text-rose-muted font-medium mt-0.5 inline-flex items-center gap-1">
+                                        Kunjungi Instagram <i data-lucide="external-link" class="w-3 h-3"></i>
+                                    </p>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 8. Footer (Baris Akhir: Slogan Toko) -->
+    <footer class="bg-espresso text-blush-light pt-14 pb-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-10 pb-10 border-b border-white/15">
+                <div class="space-y-3">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-12 h-12 rounded-full overflow-hidden border border-blush shadow-sm bg-white shrink-0 group-hover:scale-105 transition-transform duration-300">
+                            <img src="logo.jpeg" alt="Logo ies bakehouse" class="w-full h-full object-cover">
+                        </div>
+                        <span class="font-serif text-2xl font-bold text-white">ies bakehouse</span>
+                    </div>
+                    <p class="text-xs text-blush/90 leading-relaxed max-w-xs">
+                        menyediakan kue dan roti dengan bahan premium yang diolah langsung setiap hari.
+                    </p>
+                </div>
+
+                <div>
+                    <h4 class="font-serif text-lg font-bold text-white mb-3">Jelajahi</h4>
+                    <ul class="space-y-2 text-xs text-blush/90">
+                        <li><a href="#beranda" class="hover:text-sage transition-colors">Beranda</a></li>
+                        <li><a href="#menu" class="hover:text-sage transition-colors">Menu</a></li>
+                        <li><a href="#promo" class="hover:text-sage transition-colors">Promo</a></li>
+                        <li><a href="#tentang" class="hover:text-sage transition-colors">Tentang Kami</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="font-serif text-lg font-bold text-white mb-3">Kontak Singkat</h4>
+                    <a href="https://www.google.com/maps/search/?api=1&query=jl.+pedurungan+kidul+ii+no.26,+rt.06/rw.01,+pedurungan+kidul,+kec.+pedurungan,+kota+semarang"
+                       target="_blank" rel="noopener noreferrer"
+                       class="block text-xs text-blush/90 leading-relaxed hover:text-sage transition-colors">
+                        jl.pedurungan kidul ii no.26, rt.06/rw.01, pedurungan kidul, kec. pedurungan, kota semarang
+                    </a>
+                    <a href="https://wa.me/6281329624014"
+                       target="_blank" rel="noopener noreferrer"
+                       class="block text-xs text-blush/90 mt-1 hover:text-sage transition-colors">
+                        WA: 0813-2962-4014
+                    </a>
+                    <div class="flex items-center gap-3 mt-4">
+                        <a href="https://www.instagram.com/ies.bakehouse/"
+                           target="_blank" rel="noopener noreferrer"
+                           class="w-9 h-9 rounded-full bg-white/10 hover:bg-rose-muted flex items-center justify-center transition-colors"
+                           aria-label="Instagram @ies.bakehouse" title="Instagram @ies.bakehouse">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
+                                <rect width="20" height="20" x="2" y="2" rx="5" ry="5"></rect>
+                                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                                <line x1="17.5" x2="17.51" y1="6.5" y2="6.5"></line>
+                            </svg>
+                        </a>
+                        <a href="https://wa.me/6281329624014"
+                           target="_blank" rel="noopener noreferrer"
+                           class="w-9 h-9 rounded-full bg-white/10 hover:bg-sage flex items-center justify-center transition-colors"
+                           aria-label="WhatsApp" title="WhatsApp">
+                            <i data-lucide="phone" class="w-4 h-4"></i>
+                        </a>
+                        <a href="https://www.google.com/maps/search/?api=1&query=jl.+pedurungan+kidul+ii+no.26,+rt.06/rw.01,+pedurungan+kidul,+kec.+pedurungan,+kota+semarang"
+                           target="_blank" rel="noopener noreferrer"
+                           class="w-9 h-9 rounded-full bg-white/10 hover:bg-rose-muted flex items-center justify-center transition-colors"
+                           aria-label="Lokasi Google Maps" title="Lokasi Google Maps">
+                            <i data-lucide="map-pin" class="w-4 h-4"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Baris Akhir: Slogan Toko -->
+            <div class="pt-7 text-center space-y-1">
+                <p class="font-serif italic text-base sm:text-lg text-blush tracking-wide">
+                    "Ies Bakehouse — Tempatnya Rasa Bertemu Cinta"
+                </p>
+                <p class="text-[11px] text-blush/60">&copy; 2026 ies bakehouse. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 6. Keranjang Belanja (Drawer Interaktif) -->
+    <div id="cart-drawer" class="hidden fixed inset-0 z-50">
+        <!-- Backdrop -->
+        <div onclick="toggleCartDrawer(false)" class="absolute inset-0 bg-espresso-dark/45 backdrop-blur-sm"></div>
+
+        <!-- Drawer Panel -->
+        <div class="animate-slide-in absolute right-0 top-0 h-full w-full max-w-md bg-white shadow-2xl flex flex-col">
+            <!-- Header -->
+            <div class="px-6 py-4 bg-blush border-b border-rose-muted/25 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="shopping-cart" class="w-5 h-5 text-espresso"></i>
+                    <h3 class="font-serif text-xl font-bold text-espresso">Keranjang Belanja</h3>
+                </div>
+                <button onclick="toggleCartDrawer(false)" class="p-2 rounded-full hover:bg-white/70 text-espresso transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Daftar Item -->
+            <div id="cart-items" class="flex-1 overflow-y-auto p-6 space-y-4">
+                <!-- Item di-render lewat JS -->
+            </div>
+
+            <!-- Footer Cart & Kode Promo -->
+            <div class="p-6 bg-blush-light border-t border-blush space-y-4">
+                <div class="flex gap-2">
+                    <input type="text" id="promo-input" placeholder="Masukkan kode promo..."
+                           class="flex-1 px-4 py-2 rounded-full bg-white border border-sage/50 text-xs text-espresso uppercase focus:outline-none focus:ring-2 focus:ring-sage">
+                    <button onclick="applyPromoFromInput()" class="px-4 py-2 rounded-full bg-espresso text-white text-xs font-semibold hover:bg-espresso-dark transition-colors">
+                        Pakai
+                    </button>
+                </div>
+                <p id="promo-status" class="hidden text-xs font-medium"></p>
+
+                <div class="space-y-1.5 text-sm">
+                    <div class="flex justify-between text-espresso-light">
+                        <span>Subtotal</span>
+                        <span id="cart-subtotal" class="font-medium text-espresso">Rp 0</span>
+                    </div>
+                    <div id="discount-row" class="hidden flex justify-between text-sage-dark font-medium">
+                        <span>Diskon (<span id="applied-code-label"></span>)</span>
+                        <span id="cart-discount">-Rp 0</span>
+                    </div>
+                    <div class="flex justify-between text-base font-bold text-espresso pt-2 border-t border-blush">
+                        <span>Total</span>
+                        <span id="cart-total">Rp 0</span>
+                    </div>
+                </div>
+
+                <button onclick="openCheckoutFromCart()" class="w-full py-3 rounded-full bg-sage text-white font-semibold text-sm hover:bg-sage-dark transition-colors shadow-sm">
+                    Lanjut ke Pemesanan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 7. Modal Pemesanan / Checkout -->
+    <div id="checkout-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-espresso-dark/50 backdrop-blur-sm">
+        <div class="animate-modal bg-white rounded-3xl shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto border border-blush">
+            <div class="sticky top-0 bg-blush px-6 py-4 border-b border-rose-muted/25 flex items-center justify-between z-10">
+                <h3 class="font-serif text-xl font-bold text-espresso">Formulir Pemesanan</h3>
+                <button onclick="closeCheckoutModal()" class="p-2 rounded-full hover:bg-white/70 text-espresso">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="order-form" onsubmit="submitOrder(event)" class="p-6 space-y-4">
+                <div class="p-3.5 rounded-2xl bg-sage-light border border-sage/35 flex items-center justify-between text-sm">
+                    <span class="text-espresso font-medium">Total Pesanan</span>
+                    <span id="modal-total" class="font-bold text-espresso text-base">Rp 0</span>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-espresso mb-1">Nama Lengkap *</label>
+                    <input type="text" id="cust-name" required placeholder="Contoh: Rina Sari"
+                           class="w-full px-4 py-2.5 rounded-xl bg-blush-light border border-blush text-sm text-espresso focus:outline-none focus:ring-2 focus:ring-sage">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-espresso mb-1">No. HP / WhatsApp *</label>
+                        <input type="tel" id="cust-phone" required placeholder="081234567890"
+                               class="w-full px-4 py-2.5 rounded-xl bg-blush-light border border-blush text-sm text-espresso focus:outline-none focus:ring-2 focus:ring-sage">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-espresso mb-1">Tanggal Ambil / Kirim *</label>
+                        <input type="date" id="cust-date" required
+                               class="w-full px-4 py-2.5 rounded-xl bg-blush-light border border-blush text-sm text-espresso focus:outline-none focus:ring-2 focus:ring-sage">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-espresso mb-1">Metode Pengambilan *</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <label class="flex items-center gap-2 p-3 rounded-xl border border-blush bg-blush-light cursor-pointer text-xs font-medium text-espresso">
+                            <input type="radio" name="delivery" value="Kirim ke Alamat" checked class="accent-sage">
+                            <span>Kirim ke Alamat</span>
+                        </label>
+                        <label class="flex items-center gap-2 p-3 rounded-xl border border-blush bg-blush-light cursor-pointer text-xs font-medium text-espresso">
+                            <input type="radio" name="delivery" value="Ambil di Toko" class="accent-sage">
+                            <span>Ambil di Toko</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-espresso mb-1">Alamat Lengkap</label>
+                    <textarea id="cust-address" rows="2" placeholder="Isi alamat lengkap jika memilih kirim ke alamat"
+                              class="w-full px-4 py-2.5 rounded-xl bg-blush-light border border-blush text-sm text-espresso focus:outline-none focus:ring-2 focus:ring-sage"></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-espresso mb-1">Catatan Tambahan (Opsional)</label>
+                    <input type="text" id="cust-note" placeholder="Contoh: Tulisan di kue 'Happy Birthday', tanpa lilin"
+                           class="w-full px-4 py-2.5 rounded-xl bg-blush-light border border-blush text-sm text-espresso focus:outline-none focus:ring-2 focus:ring-sage">
+                </div>
+
+                <button type="submit" class="w-full py-3.5 rounded-full bg-sage text-white font-semibold text-sm hover:bg-sage-dark transition-colors shadow-sm mt-2">
+                    Konfirmasi & Buat Pesanan
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Sukses Pemesanan -->
+    <div id="success-modal" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-4 bg-espresso-dark/50 backdrop-blur-sm">
+        <div class="animate-modal bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 text-center space-y-4 border border-sage/40">
+            <div class="w-16 h-16 mx-auto rounded-full bg-sage text-white flex items-center justify-center">
+                <i data-lucide="check-circle-2" class="w-9 h-9"></i>
+            </div>
+            <h3 class="font-serif text-2xl font-bold text-espresso">Pesanan Berhasil!</h3>
+            <p class="text-sm text-espresso-light">Terima kasih telah memesan di <strong class="text-rose-muted">ies bakehouse</strong>. Tim kami akan segera menghubungimu melalui WhatsApp untuk konfirmasi.</p>
+            <div id="order-summary-box" class="text-left p-4 rounded-2xl bg-blush-light border border-blush text-xs space-y-1.5 text-espresso">
+                <!-- Ringkasan pesanan -->
+            </div>
+            <button onclick="closeSuccessModal()" class="w-full py-3 rounded-full bg-espresso text-white font-semibold text-sm hover:bg-espresso-dark transition-colors">
+                Kembali ke Beranda
+            </button>
+        </div>
+    </div>
+
+    <!-- JavaScript Aplikasi -->
+    <script>
+        // Data Produk
+        const products = [
+            // Cake
+            {
+                id: 1,
+                name: 'Strawberry Cake',
+                category: 'Cake',
+                price: 165000,
+                desc: 'Sponge cake vanila lembut berpadu whipped cream ringan dan stroberi segar.',
+                img: 'https://i.pinimg.com/736x/08/4c/60/084c60727c14d1df7e0396c5bb4d3a94.jpg'
+            },
+            {
+                id: 2,
+                name: 'Belgian Choco Cake',
+                category: 'Cake',
+                price: 185000,
+                desc: 'Layer cake cokelat pekat dengan lelehan dark chocolate Belgia.',
+                img: 'https://i.pinimg.com/736x/93/87/e3/9387e3dfd76af489f23c10a4e7a453e1.jpg'
+            },
+            {
+                id: 3,
+                name: 'Matcha Velvet Cake',
+                category: 'Cake',
+                price: 175000,
+                desc: 'Kue lembut dari Matcha asli dengan frosting cream cheese halus.',
+                img: 'https://i.pinimg.com/1200x/05/dc/7e/05dc7e746b3f57cbbc08f6a57d44f312.jpg'
+            },
+            {
+                id: 4,
+                name: 'Slice Cake Custom',
+                category: 'Cake',
+                price: 45000,
+                desc: 'Slice cake yang moist dengan cream cheese lembut dan toping melimpah.',
+                img: 'https://i.pinimg.com/736x/64/28/33/642833af37c32f9d9b4153a97bc54179.jpg'
+            },
+            // Pastry
+            {
+                id: 5,
+                name: 'Butter Croissant',
+                category: 'Pastry',
+                price: 20000,
+                desc: 'Croissant berlapis renyah keemasan dengan aroma mentega yang harum.',
+                img: 'https://i.pinimg.com/736x/70/af/cb/70afcbed49b13fd801d99105bd7fd6c6.jpg'
+            },
+            {
+                id: 6,
+                name: 'Almond Pain au Chocolat',
+                category: 'Pastry',
+                price: 25000,
+                desc: 'Pastry flaky berisi cokelat batangan lumer dengan taburan almond panggang.',
+                img: 'https://i.pinimg.com/1200x/1f/b7/2e/1fb72ef018cb4506495395ede9a968b4.jpg'
+            },
+            {
+                id: 7,
+                name: 'Matcha Cream Danish',
+                category: 'Pastry',
+                price: 30000,
+                desc: 'Danish pastry renyah dengan isian krim matcha lembut dan sedikit manis.',
+                img: 'https://i.pinimg.com/736x/06/69/30/066930a10d9e9925b0bc135abb2fa7c9.jpg'
+            },
+            {
+                id: 8,
+                name: 'Berry Mille-Feuille',
+                category: 'Pastry',
+                price: 36000,
+                desc: 'Lapisan puff pastry karamel tipis berpadu custard vanila dan buah beri segar.',
+                img: 'https://i.pinimg.com/736x/3a/69/05/3a690507310ddb7e8e86aaaf783c426f.jpg'
+            },
+            // Bakery
+            {
+                id: 9,
+                name: 'Sourdough Loaf',
+                category: 'Bakery',
+                price: 30000,
+                desc: 'Roti fermentasi alami 24 jam dengan kulit renyah dan dalam kenyal lembut.',
+                img: 'https://images.unsplash.com/photo-1586444248902-2f64eddc13df?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                id: 10,
+                name: 'Cinnamon Brioche Roll',
+                category: 'Bakery',
+                price: 28000,
+                desc: 'Roti brioche gulung kayu manis lembut dengan cream cheese glaze manis.',
+                img: 'https://i.pinimg.com/736x/69/b5/c1/69b5c126754333919d6cc466e3ca9fa2.jpg'
+            },
+            {
+                id: 11,
+                name: 'Milk Bun',
+                category: 'Bakery',
+                price: 26000,
+                desc: 'Roti susu super lembut dan fluffy dengan aroma mentega hangat.',
+                img: 'https://i.pinimg.com/736x/f3/cb/cf/f3cbcf187e911513177216d211db4613.jpg'
+            },
+            {
+                id: 12,
+                name: 'Salt Bread',
+                category: 'Bakery',
+                price: 24000,
+                desc: 'Roti gulung gurih berbalut mentega lumer dengan taburan sea salt renyah.',
+                img: 'https://i.pinimg.com/736x/a5/69/d5/a569d5c235c5ed46adb6b70aeb7db12b.jpg'
+            },
+            // Cookie
+            {
+                id: 13,
+                name: 'Sea Salt Choco Cookies',
+                category: 'Cookies',
+                price: 18000,
+                desc: 'Soft-baked cookies tebal dengan dark choco chunks dan sentuhan sea salt.',
+                img: 'https://i.pinimg.com/1200x/5d/f3/e4/5df3e4565b5e4dd91275961381a950ec.jpg'
+            },
+            {
+                id: 14,
+                name: 'Matcha White Cookies',
+                category: 'Cookies',
+                price: 21000,
+                desc: 'Cookies chewy matcha harum dengan potongan cokelat putih di setiap gigitan.',
+                img: 'https://i.pinimg.com/736x/96/c3/b8/96c3b8b5728c937a7a42595a17d5fbe5.jpg'
+            },
+            {
+                id: 15,
+                name: 'Red Velvet Cream Cookies',
+                category: 'Cookies',
+                price: 23000,
+                desc: 'Cookies red velvet lembut dengan isian cream cheese lumer di tengahnya.',
+                img: 'https://i.pinimg.com/1200x/c3/74/60/c374600f0a54cc248ab19511b7c1f7fb.jpg'
+            },
+            {
+                id: 16,
+                name: 'Double Dark Fudge Cookies',
+                category: 'Cookies',
+                price: 23000,
+                desc: 'Cookies cokelat pekat tekstur fudgy dengan taburan walnut panggang renyah.',
+                img: 'https://i.pinimg.com/1200x/71/22/d5/7122d51bc32e34a8b911d3b4ab8663e7.jpg'
+            }
+        ];
+
+        // Kode Promo Valid
+        const promoCodes = {
+            'IESCAKE15': { type: 'percent', value: 15, minOrder: 80000, label: 'Diskon 15%' },
+            'MATCHALOVE': { type: 'fixed', value: 15000, minOrder: 65000, label: 'Potongan Rp 15.000' },
+            'IESWEEKEND': { type: 'percent', value: 10, minOrder: 0, label: 'Diskon 10%' }
+        };
+
+        let activeCategory = 'Semua';
+        let searchQuery = '';
+        let cart = [];
+        let appliedPromo = null;
+
+        function formatRp(num) {
+            return 'Rp ' + num.toLocaleString('id-ID');
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgClass = type === 'error'
+                ? 'bg-rose-dark text-white'
+                : type === 'info'
+                    ? 'bg-espresso text-white'
+                    : 'bg-sage-dark text-white';
+
+            toast.className = `pointer-events-auto flex items-center gap-2 px-4 py-3 rounded-2xl shadow-lg text-xs sm:text-sm font-medium transition-all duration-300 translate-y-3 opacity-0 ${bgClass}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-3', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-3', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 2500);
+        }
+
+        // Render Katalog Menu
+        function renderProducts() {
+            const grid = document.getElementById('product-grid');
+            const emptyState = document.getElementById('empty-state');
+
+            const filtered = products.filter(p => {
+                const matchCat = activeCategory === 'Semua' || p.category === activeCategory;
+                const matchSearch = p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                                    p.desc.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                                    p.category.toLowerCase().includes(searchQuery.toLowerCase());
+                return matchCat && matchSearch;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            grid.innerHTML = filtered.map(p => {
+                const badgeStyle = p.category === 'Cake'
+                    ? 'bg-blush text-espresso border border-rose-muted/30'
+                    : p.category === 'Pastry'
+                        ? 'bg-sage-light text-espresso border border-sage/40'
+                        : p.category === 'Bakery'
+                            ? 'bg-espresso text-white'
+                            : 'bg-rose-muted text-white';
+
+                return `
+                    <article class="bg-blush-light rounded-3xl overflow-hidden border border-blush shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300 flex flex-col group">
+                        <div class="relative aspect-[4/3] overflow-hidden bg-blush">
+                            <img src="${p.img}"
+                                 onerror="this.src='https://placehold.co/600x450/F7E1E4/614D4A?text=${encodeURIComponent(p.name)}'"
+                                 alt="${p.name}"
+                                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                            <span class="absolute top-3 left-3 px-3 py-1 rounded-full text-[11px] font-bold shadow-sm ${badgeStyle}">
+                                ${p.category}
+                            </span>
+                        </div>
+                        <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+                            <div class="space-y-1.5">
+                                <h3 class="font-serif text-lg font-bold text-espresso leading-snug">${p.name}</h3>
+                                <p class="text-xs text-espresso-light leading-relaxed">${p.desc}</p>
+                            </div>
+                            <div class="flex items-center justify-between gap-2 pt-2 border-t border-blush">
+                                <span class="font-bold text-espresso text-sm sm:text-base">${formatRp(p.price)}</span>
+                                <button onclick="addToCart(${p.id})" class="px-4 py-2 rounded-full bg-sage text-white text-xs font-semibold hover:bg-sage-dark transition-colors shrink-0">
+                                    Tambah ke Keranjang
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        // Filter Kategori
+        document.querySelectorAll('.cat-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.cat-btn').forEach(b => {
+                    b.className = 'cat-btn shrink-0 px-5 py-2.5 rounded-full text-sm font-semibold transition-colors bg-blush text-espresso hover:bg-rose-muted hover:text-white';
+                });
+                btn.className = 'cat-btn shrink-0 px-5 py-2.5 rounded-full text-sm font-semibold transition-colors bg-espresso text-white';
+                activeCategory = btn.dataset.category;
+                renderProducts();
+            });
+        });
+
+        // Pencarian Real-time
+        const searchInput = document.getElementById('search-input');
+        const clearBtn = document.getElementById('clear-search');
+
+        searchInput.addEventListener('input', (e) => {
+            searchQuery = e.target.value.trim();
+            clearBtn.classList.toggle('hidden', searchQuery.length === 0);
+            renderProducts();
+        });
+
+        function clearSearch() {
+            searchInput.value = '';
+            searchQuery = '';
+            clearBtn.classList.add('hidden');
+            renderProducts();
+            searchInput.focus();
+        }
+
+        function resetFilters() {
+            activeCategory = 'Semua';
+            searchQuery = '';
+            searchInput.value = '';
+            clearBtn.classList.add('hidden');
+            document.querySelectorAll('.cat-btn').forEach(b => {
+                b.className = b.dataset.category === 'Semua'
+                    ? 'cat-btn shrink-0 px-5 py-2.5 rounded-full text-sm font-semibold transition-colors bg-espresso text-white'
+                    : 'cat-btn shrink-0 px-5 py-2.5 rounded-full text-sm font-semibold transition-colors bg-blush text-espresso hover:bg-rose-muted hover:text-white';
+            });
+            renderProducts();
+        }
+
+        function focusSearch() {
+            document.getElementById('menu').scrollIntoView({ behavior: 'smooth' });
+            setTimeout(() => searchInput.focus(), 400);
+        }
+
+        // Logika Keranjang
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            const existing = cart.find(i => i.id === productId);
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                cart.push({ ...product, qty: 1 });
+            }
+            updateCartUI();
+            showToast(`${product.name} ditambahkan ke keranjang!`);
+        }
+
+        function changeQty(productId, delta) {
+            const item = cart.find(i => i.id === productId);
+            if (!item) return;
+
+            item.qty += delta;
+            if (item.qty <= 0) {
+                cart = cart.filter(i => i.id !== productId);
+            }
+            updateCartUI();
+        }
+
+        function removeFromCart(productId) {
+            cart = cart.filter(i => i.id !== productId);
+            updateCartUI();
+        }
+
+        function calculateTotals() {
+            const subtotal = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+            let discount = 0;
+
+            if (appliedPromo && promoCodes[appliedPromo]) {
+                const rule = promoCodes[appliedPromo];
+                if (subtotal >= rule.minOrder) {
+                    discount = rule.type === 'percent'
+                        ? Math.round(subtotal * (rule.value / 100))
+                        : rule.value;
+                    discount = Math.min(discount, subtotal);
+                }
+            }
+
+            return { subtotal, discount, total: Math.max(0, subtotal - discount) };
+        }
+
+        function updateCartUI() {
+            const badge = document.getElementById('cart-badge');
+            const totalQty = cart.reduce((sum, i) => sum + i.qty, 0);
+
+            badge.textContent = totalQty;
+            badge.classList.toggle('scale-0', totalQty === 0);
+            badge.classList.toggle('scale-100', totalQty > 0);
+
+            const container = document.getElementById('cart-items');
+            if (cart.length === 0) {
+                container.innerHTML = `
+                    <div class="h-full flex flex-col items-center justify-center text-center py-12 space-y-3">
+                        <div class="w-16 h-16 rounded-full bg-blush text-espresso flex items-center justify-center">
+                            <i data-lucide="shopping-bag" class="w-8 h-8"></i>
+                        </div>
+                        <p class="font-serif text-lg font-bold text-espresso">Keranjang masih kosong</p>
+                        <p class="text-xs text-espresso-light max-w-[210px]">Yuk pilih cake, pastry, atau cookie favoritmu terlebih dahulu.</p>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = cart.map(item => `
+                    <div class="flex gap-3.5 p-3 rounded-2xl bg-blush-light border border-blush">
+                        <img src="${item.img}"
+                             onerror="this.src='https://placehold.co/100x100/F7E1E4/614D4A?text=Cake'"
+                             alt="${item.name}"
+                             class="w-16 h-16 rounded-xl object-cover shrink-0">
+                        <div class="flex-1 min-w-0">
+                            <h4 class="font-semibold text-espresso text-sm truncate">${item.name}</h4>
+                            <p class="text-xs text-rose-muted font-bold mt-0.5">${formatRp(item.price)}</p>
+                            <div class="flex items-center justify-between mt-2">
+                                <div class="flex items-center gap-2 bg-white rounded-full px-2 py-0.5 border border-blush">
+                                    <button onclick="changeQty(${item.id}, -1)" class="w-5 h-5 flex items-center justify-center text-espresso hover:text-rose-muted font-bold">-</button>
+                                    <span class="text-xs font-bold w-4 text-center">${item.qty}</span>
+                                    <button onclick="changeQty(${item.id}, 1)" class="w-5 h-5 flex items-center justify-center text-espresso hover:text-rose-muted font-bold">+</button>
+                                </div>
+                                <button onclick="removeFromCart(${item.id})" class="text-[11px] text-espresso-light hover:text-rose-dark underline">Hapus</button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            const { subtotal, discount, total } = calculateTotals();
+            document.getElementById('cart-subtotal').textContent = formatRp(subtotal);
+            document.getElementById('cart-total').textContent = formatRp(total);
+            document.getElementById('modal-total').textContent = formatRp(total);
+
+            const discountRow = document.getElementById('discount-row');
+            const promoStatus = document.getElementById('promo-status');
+
+            if (appliedPromo && discount > 0) {
+                discountRow.classList.remove('hidden');
+                document.getElementById('applied-code-label').textContent = appliedPromo;
+                document.getElementById('cart-discount').textContent = '-' + formatRp(discount);
+                promoStatus.className = 'text-xs font-medium text-sage-dark';
+                promoStatus.textContent = `Kode ${appliedPromo} aktif (${promoCodes[appliedPromo].label}).`;
+            } else if (appliedPromo && subtotal < promoCodes[appliedPromo].minOrder) {
+                discountRow.classList.add('hidden');
+                promoStatus.className = 'text-xs font-medium text-rose-dark';
+                promoStatus.textContent = `Min. belanja ${formatRp(promoCodes[appliedPromo].minOrder)} untuk kode ${appliedPromo}.`;
+            } else {
+                discountRow.classList.add('hidden');
+                promoStatus.className = 'hidden';
+            }
+
+            if (window.lucide) lucide.createIcons();
+        }
+
+        // Promo & Salin Kode
+        function copyCoupon(code) {
+            const temp = document.createElement('textarea');
+            temp.value = code;
+            document.body.appendChild(temp);
+            temp.select();
+            try {
+                document.execCommand('copy');
+                showToast(`Kode promo ${code} disalin!`, 'info');
+            } catch (e) {
+                showToast(`Salin manual kode: ${code}`, 'error');
+            }
+            document.body.removeChild(temp);
+        }
+
+        function applyPromoFromCard(code) {
+            document.getElementById('promo-input').value = code;
+            appliedPromo = code;
+            updateCartUI();
+            toggleCartDrawer(true);
+            showToast(`Kode ${code} diterapkan ke keranjang!`);
+        }
+
+        function applyPromoFromInput() {
+            const code = document.getElementById('promo-input').value.trim().toUpperCase();
+            if (!code) {
+                appliedPromo = null;
+                updateCartUI();
+                return;
+            }
+            if (!promoCodes[code]) {
+                showToast('Kode promo tidak valid.', 'error');
+                return;
+            }
+            appliedPromo = code;
+            updateCartUI();
+            showToast(`Kode promo ${code} berhasil diterapkan!`);
+        }
+
+        // Drawer & Modal
+        function toggleCartDrawer(open) {
+            document.getElementById('cart-drawer').classList.toggle('hidden', !open);
+        }
+
+        function toggleMobileMenu() {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        }
+
+        function openCheckoutModal() {
+            if (cart.length === 0) {
+                showToast('Tambahkan minimal 1 menu ke keranjang dulu ya!', 'info');
+                document.getElementById('menu').scrollIntoView({ behavior: 'smooth' });
+                return;
+            }
+            updateCartUI();
+            document.getElementById('checkout-modal').classList.remove('hidden');
+        }
+
+        function openCheckoutFromCart() {
+            toggleCartDrawer(false);
+            openCheckoutModal();
+        }
+
+        function closeCheckoutModal() {
+            document.getElementById('checkout-modal').classList.add('hidden');
+        }
+
+        function submitOrder(e) {
+            e.preventDefault();
+            const name = document.getElementById('cust-name').value.trim();
+            const phone = document.getElementById('cust-phone').value.trim();
+            const date = document.getElementById('cust-date').value;
+            const delivery = document.querySelector('input[name="delivery"]:checked').value;
+            const address = document.getElementById('cust-address').value.trim();
+            const note = document.getElementById('cust-note').value.trim();
+            const { total } = calculateTotals();
+            const totalItems = cart.reduce((sum, i) => sum + i.qty, 0);
+
+            document.getElementById('order-summary-box').innerHTML = `
+                <p><strong>Nama:</strong> ${name}</p>
+                <p><strong>No. HP:</strong> ${phone}</p>
+                <p><strong>Tanggal:</strong> ${date}</p>
+                <p><strong>Jumlah Item:</strong> ${totalItems} produk</p>
+                <p><strong>Pengambilan:</strong> ${delivery}${address ? ` (${address})` : ''}</p>
+                ${note ? `<p><strong>Catatan:</strong> ${note}</p>` : ''}
+                <p class="pt-1.5 border-t border-blush text-sm"><strong>Total Bayar:</strong> <span class="text-sage-dark font-bold">${formatRp(total)}</span></p>
+            `;
+
+            closeCheckoutModal();
+            document.getElementById('success-modal').classList.remove('hidden');
+            cart = [];
+            appliedPromo = null;
+            document.getElementById('promo-input').value = '';
+            document.getElementById('order-form').reset();
+            updateCartUI();
+        }
+
+        function closeSuccessModal() {
+            document.getElementById('success-modal').classList.add('hidden');
+        }
+
+        // Inisialisasi
+        document.addEventListener('DOMContentLoaded', () => {
+            renderProducts();
+            updateCartUI();
+            const dateInput = document.getElementById('cust-date');
+            if (dateInput) {
+                dateInput.valueAsDate = new Date();
+            }
+            if (window.lucide) lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
